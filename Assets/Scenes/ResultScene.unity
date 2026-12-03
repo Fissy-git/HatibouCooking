@@ -184,6 +184,7 @@ MonoBehaviour:
   _errorText: {fileID: 311487124}
   _wasteText: {fileID: 1593852505}
   _dishImage: {fileID: 1351927210}
+  _testDishSprite: {fileID: 8102217315350123688, guid: f13fe5be7122d5c49aeff1c22535791d, type: 3}
 --- !u!1 &232467646
 GameObject:
   m_ObjectHideFlags: 0

@@ -9,6 +9,7 @@ public class HeatOrderCookingCheck : MonoBehaviour
     //配列の要素番号
     private int _index;
     [SerializeField] private TextMeshProUGUI _heatOrder;
+    [SerializeField] private TextMeshProUGUI _heatResult;
 
     //ボタンを押したら値が変換する　弱火なら0,中火なら1,強火なら2
     private int _heatInt = 0;
@@ -129,6 +130,7 @@ public class HeatOrderCookingCheck : MonoBehaviour
         _LowHeat();
         _result = Checking();
         Debug.Log(_result);
+        _heatResult.text = _result;
     }
 
     private void _MediumHeatButtonClicked()
@@ -136,6 +138,7 @@ public class HeatOrderCookingCheck : MonoBehaviour
         _MediumHeat();
         _result = Checking();
         Debug.Log(_result);
+        _heatResult.text = _result;
     }
 
     private void _HighHeatButtonClicked()
@@ -143,6 +146,7 @@ public class HeatOrderCookingCheck : MonoBehaviour
         _HighHeat();
         _result = Checking();
         Debug.Log(_result);
+        _heatResult.text = _result;
     }
 
     private void _OnDisable()

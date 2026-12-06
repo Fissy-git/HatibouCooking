@@ -410,7 +410,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &993905067
 RectTransform:
   m_ObjectHideFlags: 0
@@ -896,7 +896,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeatOrderCookingCheck
   _heatOrder: {fileID: 2036118434}
-  _heatResult: {fileID: 993905069}
   _LowHeatButton: {fileID: 1952214204}
   _MediumHeatButton: {fileID: 1621761073}
   _HightHeatButton: {fileID: 1310342387}
@@ -1535,8 +1534,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -290.5321, y: 343.6042}
-  m_SizeDelta: {x: 581.0644, y: 284.1153}
+  m_AnchoredPosition: {x: -322.7044, y: 343.6042}
+  m_SizeDelta: {x: 800.7233, y: 284.1153}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

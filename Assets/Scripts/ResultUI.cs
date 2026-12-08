@@ -19,6 +19,12 @@ public class ResultUI : MonoBehaviour
     [SerializeField]
     private Sprite _testDishSprite;
 
+    [SerializeField] private Image[] _starImages;
+
+    // 星の画像
+    [SerializeField] private Sprite _activeStarSprite;
+    [SerializeField] private Sprite _inactiveStarSprite;
+
     private void Start()
     {
         _scoreText.text = "Score：" + ResultData.Score;
@@ -36,5 +42,35 @@ public class ResultUI : MonoBehaviour
 
         // 画像の縦横比を維持
         _dishImage.preserveAspect = true;
+
+        // テスト用スコア
+        ResultData.Score = 600;
+
+        // 星の表示を更新
+        UpdateStars();
+    }
+
+    private void UpdateStars()
+    {
+        // スコア200点ごとに星を1つ増やす
+        int starCount = ResultData.Score / 200;
+
+        // 星の数を0～5に制限する
+        starCount = Mathf.Clamp(starCount, 0, 5);
+
+        // 星の画像を切り替える
+        for (int i = 0; i < _starImages.Length; i++)
+        {
+            if (i < starCount)
+            {
+                // 黄色い星
+                _starImages[i].sprite = _activeStarSprite;
+            }
+            else
+            {
+                // 灰色の星
+                _starImages[i].sprite = _inactiveStarSprite;
+            }
+        }
     }
 }

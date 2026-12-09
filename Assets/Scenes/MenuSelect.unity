@@ -602,6 +602,7 @@ GameObject:
   - component: {fileID: 688670842}
   - component: {fileID: 688670841}
   - component: {fileID: 688670845}
+  - component: {fileID: 688670846}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -707,6 +708,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenuSelect
   fadeImage: {fileID: 403210807}
   fadeDuration: 1
+  menuSelectAudio: {fileID: 0}
+--- !u!114 &688670846
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 688670840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac5dc764e74204d4ebb98b71077f1103, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuSelectAudio
+  seAudioClips: []
 --- !u!1 &713078521
 GameObject:
   m_ObjectHideFlags: 0
@@ -1172,6 +1187,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenuSelect
   fadeImage: {fileID: 403210807}
   fadeDuration: 1
+  menuSelectAudio: {fileID: 0}
 --- !u!4 &1622071178
 Transform:
   m_ObjectHideFlags: 0

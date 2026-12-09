@@ -5,10 +5,19 @@ using UnityEngine.UI;
 
 public class MenuSelect : MonoBehaviour
 {
-    [SerializeField] private Image fadeImage;
-    [SerializeField] private float fadeDuration = 1.0f;
+    [SerializeField] 
+    private Image fadeImage;
+
+    [SerializeField] 
+    private float fadeDuration = 1.0f;
+
+    [SerializeField] 
+    private MenuSelectAudio menuSelectAudio;
+
+  
     public void SelectMenu1()
     {
+        menuSelectAudio.MenuSelectSEPlay(0); 
         StartCoroutine(LoadSceneWithWait1());
         StartCoroutine(Fade(0f, 1f));
     }
@@ -22,6 +31,7 @@ public class MenuSelect : MonoBehaviour
 
     public void SelectMenu2()
     {
+        menuSelectAudio.MenuSelectSEPlay(0);
         StartCoroutine(LoadSceneWithWait2());
         StartCoroutine(Fade(0f, 1f));
     }
@@ -33,6 +43,7 @@ public class MenuSelect : MonoBehaviour
     }
     public void SelectMenu3()
     {
+        menuSelectAudio.MenuSelectSEPlay(0);
         StartCoroutine(LoadSceneWithWait3());
         StartCoroutine(Fade(0f, 1f));
     }

@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class option : MonoBehaviour, IPointerClickHandler
+public class option : MonoBehaviour
 {
-    public void OnPointerClick(PointerEventData eventData)
+    public void optionButton()
     {
         Debug.Log("ê›íË");
 

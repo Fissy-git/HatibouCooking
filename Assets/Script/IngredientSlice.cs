@@ -14,10 +14,45 @@ public class IngredientSlice : MonoBehaviour
     [SerializeField]
     private float separation = 0.15f;
 
+    // 元の食材画像
+    private Sprite originalIngredientSprite;
+
     private Sprite leftSprite;
     private Sprite rightSprite;
 
     private bool isSliced = false;
+
+    private void Awake()
+    {
+        originalIngredientSprite = ingredient.sprite;
+    }
+
+    // 食材を切断前の状態に戻す
+    public void ResetIngredient()
+    {
+        // 切断後の食材を削除する
+        foreach (Transform child in ingredient.transform)
+        {
+            if (child.name == "Ingredient_Left" ||
+                child.name == "Ingredient_Right")
+            {
+                child.gameObject.SetActive(false);
+                Destroy(child.gameObject);
+            }
+        }
+
+        Destroy(leftSprite);
+        Destroy(rightSprite);
+
+        leftSprite = null;
+        rightSprite = null;
+
+        // 元の食材を再表示する
+        ingredient.sprite = originalIngredientSprite;
+        ingredient.enabled = true;
+
+        isSliced = false;
+    }
 
     // 指定された位置で食材を切断する
     public bool Slice(float cutX)

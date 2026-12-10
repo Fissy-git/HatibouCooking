@@ -1092,6 +1092,7 @@ GameObject:
   - component: {fileID: 1761076571}
   - component: {fileID: 1761076570}
   - component: {fileID: 1761076569}
+  - component: {fileID: 1761076572}
   m_Layer: 0
   m_Name: potato
   m_TagString: Untagged
@@ -1116,6 +1117,7 @@ MonoBehaviour:
   cutLine: {fileID: 617985386}
   knifeSpeed: 3
   cutTolerance: 0.1
+  ingredientSlice: {fileID: 1761076572}
 --- !u!212 &1761076570
 SpriteRenderer:
   serializedVersion: 2
@@ -1190,6 +1192,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1761076572
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1761076568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed769ea6b6eadcf45b2890f69be2cb2f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IngredientSlice
+  ingredient: {fileID: 1761076570}
+  totalWeight: 70
+  separation: 0.15
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

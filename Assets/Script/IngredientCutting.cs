@@ -23,6 +23,13 @@ public class IngredientCutting : MonoBehaviour
     [SerializeField]
     private float cutTolerance = 0.1f;
 
+    // 食材の切断処理
+    [SerializeField]
+    private IngredientSlice ingredientSlice;
+
+    // 切断完了フラグ
+    private bool isCut = false;
+
     // 包丁の移動方向
     private float direction = 1.0f;
 
@@ -43,6 +50,11 @@ public class IngredientCutting : MonoBehaviour
 
     private void Update()
     {
+        if (isCut)
+        {
+            return;
+        }
+
         // 左クリックで切断判定を行う
         if (Mouse.current != null &&
             Mouse.current.leftButton.wasPressedThisFrame)
@@ -50,8 +62,10 @@ public class IngredientCutting : MonoBehaviour
             CutIngredient();
         }
 
-        // 包丁を左右に移動させる
-        MoveKnife();
+        if (!isCut)
+        {
+            MoveKnife();
+        }
     }
 
     // 包丁を左右に往復させる
@@ -134,25 +148,34 @@ public class IngredientCutting : MonoBehaviour
 
     // 切断の成功・失敗を判定する
     // 切断の成功・失敗を判定する
+    // 切断の成功・失敗を判定する
     private void CutIngredient()
     {
-        // 包丁と点線の描画範囲を取得する
-        Bounds knifeBounds = knife.GetComponent<SpriteRenderer>().bounds;
+        Bounds knifeBounds =
+            knife.GetComponent<SpriteRenderer>().bounds;
 
-        Bounds lineBounds = cutLine.GetChild(0)
+        Bounds lineBounds =
+            cutLine.GetChild(0)
             .GetComponent<SpriteRenderer>().bounds;
 
-        // 包丁と点線の横方向の重なりを判定する
         bool isHit =
             knifeBounds.max.x >= lineBounds.min.x - cutTolerance &&
             knifeBounds.min.x <= lineBounds.max.x + cutTolerance;
 
         if (isHit)
         {
-            Debug.Log("切断成功！");
+            // 包丁の位置で食材を切断する
+            if (ingredientSlice.Slice(knife.position.x))
+            {
+                Debug.Log("切断成功！");
 
-            // 次の切断ラインを生成する
-            CreateCutLine();
+                // 切断完了
+                isCut = true;
+
+                // 点線と包丁を非表示にする
+                cutLine.gameObject.SetActive(false);
+                knife.gameObject.SetActive(false);
+            }
         }
         else
         {

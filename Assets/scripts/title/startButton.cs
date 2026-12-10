@@ -1,11 +1,12 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 
-public class start : MonoBehaviour,IPointerClickHandler
+public class start : MonoBehaviour
 {
-    public void OnPointerClick(PointerEventData eventData)
+    public void GameStart()
     {
         Debug.Log("スタート");
-
+        SceneManager.LoadScene("MenuSelect");
     }
 }

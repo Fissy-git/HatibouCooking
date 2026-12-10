@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class playMamual : MonoBehaviour, IPointerClickHandler
+public class playMamual : MonoBehaviour
 {
-    public void OnPointerClick(PointerEventData eventData)
+    public void mamualButton()
     {
         Debug.Log("—V‚Ñ•û");
 

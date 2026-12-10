@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class start : MonoBehaviour,IPointerClickHandler
+public class start : MonoBehaviour
 {
-    public void OnPointerClick(PointerEventData eventData)
+    public void startButtan()
     {
         Debug.Log("スタート");
 

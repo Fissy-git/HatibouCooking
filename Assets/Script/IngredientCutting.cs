@@ -17,14 +17,11 @@ public class IngredientCutting : MonoBehaviour
 
     // 包丁の移動速度
     [SerializeField]
-    private float knifeSpeed = 2.0f;
+    private float knifeSpeed = 3.0f;
 
-    // 切断ラインの更新間隔
+    // 切断位置の許容誤差
     [SerializeField]
-    private float lineChangeInterval = 2.0f;
-
-    // 経過時間
-    private float elapsedTime = 0.0f;
+    private float cutTolerance = 0.1f;
 
     // 包丁の移動方向
     private float direction = 1.0f;
@@ -32,13 +29,11 @@ public class IngredientCutting : MonoBehaviour
     // 目標の切断位置
     private float targetX;
 
-    // 切断済みかどうか
-    private bool isCut = false;
-
     private void Start()
     {
         CreateCutLine();
 
+        // 包丁の初期位置
         knife.position = new Vector3(
             ingredient.bounds.min.x,
             ingredient.bounds.center.y,
@@ -48,28 +43,15 @@ public class IngredientCutting : MonoBehaviour
 
     private void Update()
     {
-        if (isCut)
-        {
-            return;
-        }
-
-        MoveKnife();
-
-        // 切断ラインを一定時間ごとに更新する
-        elapsedTime += Time.deltaTime;
-
-        if (elapsedTime >= lineChangeInterval)
-        {
-            elapsedTime = 0.0f;
-            CreateCutLine();
-        }
-
-        // 左クリックで切断する
+        // 左クリックで切断判定を行う
         if (Mouse.current != null &&
             Mouse.current.leftButton.wasPressedThisFrame)
         {
             CutIngredient();
         }
+
+        // 包丁を左右に移動させる
+        MoveKnife();
     }
 
     // 包丁を左右に往復させる
@@ -104,7 +86,6 @@ public class IngredientCutting : MonoBehaviour
     {
         Bounds bounds = ingredient.bounds;
 
-        // 食材の端から余裕を持たせる
         float margin = bounds.size.x * 0.25f;
 
         targetX = Random.Range(
@@ -118,7 +99,7 @@ public class IngredientCutting : MonoBehaviour
             cutLine.position.z
         );
 
-        // 食材の高さに合わせて点線を配置する
+        // 点線の数を取得する
         int dashCount = cutLine.childCount;
 
         if (dashCount == 0)
@@ -126,6 +107,7 @@ public class IngredientCutting : MonoBehaviour
             return;
         }
 
+        // 食材の高さに合わせて点線を配置する
         float lineHeight = bounds.size.y * 0.8f;
         float spacing = lineHeight / dashCount;
 
@@ -136,10 +118,10 @@ public class IngredientCutting : MonoBehaviour
             float y = lineHeight / 2.0f
                 - spacing * (i + 0.5f);
 
-            dash.localPosition = new Vector3(
-                0,
-                y,
-                0
+            dash.position = new Vector3(
+                targetX,
+                bounds.center.y + y,
+                cutLine.position.z
             );
 
             dash.localScale = new Vector3(
@@ -150,15 +132,31 @@ public class IngredientCutting : MonoBehaviour
         }
     }
 
-    // 切断処理
+    // 切断の成功・失敗を判定する
+    // 切断の成功・失敗を判定する
     private void CutIngredient()
     {
-        isCut = true;
+        // 包丁と点線の描画範囲を取得する
+        Bounds knifeBounds = knife.GetComponent<SpriteRenderer>().bounds;
 
-        float difference = Mathf.Abs(
-            knife.position.x - targetX
-        );
+        Bounds lineBounds = cutLine.GetChild(0)
+            .GetComponent<SpriteRenderer>().bounds;
 
-        Debug.Log("切断位置の誤差：" + difference);
+        // 包丁と点線の横方向の重なりを判定する
+        bool isHit =
+            knifeBounds.max.x >= lineBounds.min.x - cutTolerance &&
+            knifeBounds.min.x <= lineBounds.max.x + cutTolerance;
+
+        if (isHit)
+        {
+            Debug.Log("切断成功！");
+
+            // 次の切断ラインを生成する
+            CreateCutLine();
+        }
+        else
+        {
+            Debug.Log("切断失敗！");
+        }
     }
 }

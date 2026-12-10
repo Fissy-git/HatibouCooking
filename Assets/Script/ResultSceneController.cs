@@ -5,11 +5,11 @@ public class ResultSceneController : MonoBehaviour
 {
     public void ReturnToTitle()
     {
-        SceneManager.LoadScene("TitleScene");
+        SceneManager.LoadScene("Title");
     }
 
     public void ReturnToMenu()
     {
-        SceneManager.LoadScene("MenuScene");
+        SceneManager.LoadScene("MenuSelect");
     }
 }

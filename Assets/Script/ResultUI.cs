@@ -19,7 +19,7 @@ public class ResultUI : MonoBehaviour
     [SerializeField]
     private Sprite _testDishSprite;
 
-    private void Start()
+    private void Update()
     {
         _scoreText.text = "ScoreÅF" + ResultData.Score;
         _errorText.text = "åÎç∑ÅF" + ResultData.Error + "g";

@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 155469941}
   - component: {fileID: 155469943}
   - component: {fileID: 155469942}
+  - component: {fileID: 155469944}
   m_Layer: 5
   m_Name: ResultManager
   m_TagString: Untagged
@@ -185,6 +186,18 @@ MonoBehaviour:
   _wasteText: {fileID: 1593852505}
   _dishImage: {fileID: 1351927210}
   _testDishSprite: {fileID: 8102217315350123688, guid: f13fe5be7122d5c49aeff1c22535791d, type: 3}
+--- !u!114 &155469944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 155469940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5cb38177440e374499e7f6c64eb2c742, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ResultDataTransition
 --- !u!1 &232467646
 GameObject:
   m_ObjectHideFlags: 0

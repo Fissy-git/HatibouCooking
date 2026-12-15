@@ -16,7 +16,7 @@ public class MenuSelect : MonoBehaviour
     private IEnumerator LoadSceneWithWait1()
     {
         yield return new WaitForSeconds(1.0f);
-        SceneManager.LoadScene("Menu1");
+        SceneManager.LoadScene("IngredientCuttingTest");
     }
 
 

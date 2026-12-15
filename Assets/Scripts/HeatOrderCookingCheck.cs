@@ -1,17 +1,17 @@
 using System.Collections;
-using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class HeatOrderCookingCheck : MonoBehaviour
 {
-    //配列　弱火、中火、強火
-    private string[] _heatArray = { "弱火", "中火", "強火" };
+    //配列　0弱火、1中火、2強火
+    private int[] _heatArray = { 0, 1, 2};
     //配列_heatArrayの要素番号
     private int _index;
     //ランダムで生成した火加減の組み合わせを保存する場所
-    private string[] _indexArray = new string[3];
+    private int[] _indexArray = new int[3];
 
 
     [SerializeField] private TextMeshProUGUI _startMessegeText;
@@ -21,7 +21,10 @@ public class HeatOrderCookingCheck : MonoBehaviour
     //ボタンを押したら値が変換する　弱火なら0,中火なら1,強火なら2
     private int _heatInt = 0;
 
-    //ボタンが押されたのは何回目
+    //今回押したボタンは何回目のリクエストに比較しべきか　火加減チェック用  OrderHeatメソッドでのみ値を変更できる　一回目のリクエストが来たら1になる
+    private int _num = 0;
+
+    //ボタンが押されたのは何回目　スコア計算用
     private int _hasPressed = 0;
     //一回目押した時の時間
     private float _firstPressedTime = 0f;
@@ -50,6 +53,10 @@ public class HeatOrderCookingCheck : MonoBehaviour
 
     //Checkの結果
     private string _result;
+    //前回の_result
+    private string _lastTimeResult;
+    //一度焦げたことや生焼けになったら_resultを一回だけこの変数に保存する
+    private string _badResult;
 
     //Button
     [SerializeField] private Button _LowHeatButton;
@@ -61,6 +68,23 @@ public class HeatOrderCookingCheck : MonoBehaviour
     {
         get { return _result; }
         set { _result = value; }
+    }
+
+    //_badResultをアクセスするプロパティ _badResultは一回だけ値を代入することができる
+    public string BadResult
+    {
+        get { return _badResult; }
+        set
+        {
+            if (_badResult != null)
+            {
+                return;
+            }
+            else
+            {
+                _badResult = value;
+            } 
+        }
     }
 
     private int _score = 0;
@@ -114,8 +138,8 @@ public class HeatOrderCookingCheck : MonoBehaviour
                 Debug.Log("_highRequestTimeTotal now " + _highRequestTimeTotal);
             } */
         }
-     /* Debug.Log($"_indexArrayの中身は:[0]{_indexArray[0]} [1]{_indexArray[1]} [2]{_indexArray[2]}");
-        Debug.Log("_lowRequestTimeTotal合計 " + _lowRequestTimeTotal);
+        Debug.Log($"_indexArrayの中身は:[0]{_indexArray[0]} [1]{_indexArray[1]} [2]{_indexArray[2]}");
+      /*Debug.Log("_lowRequestTimeTotal合計 " + _lowRequestTimeTotal);
         Debug.Log("_mediumRequestTimeTotal合計 " + _mediumRequestTimeTotal);
         Debug.Log("_highRequestTimeTotal合計 " + _highRequestTimeTotal);
         _requestTimeTotal = _lowRequestTimeTotal + _mediumRequestTimeTotal + _highRequestTimeTotal;
@@ -139,35 +163,59 @@ public class HeatOrderCookingCheck : MonoBehaviour
         OrderHeat3rd();
     }
 
+    //_indexArrayのint型の要素に火加減の意味を与える
+    private string Translate(int arrayIndex)
+    {
+        if (arrayIndex == 0)
+        {
+            return "弱火";
+        }
+        else if (arrayIndex == 1)
+        {
+            return "中火";
+        }
+        else if (arrayIndex == 2)
+        {
+            return "強火";
+        }
+        else
+        {
+            return $"エラー　arrayIndex:{arrayIndex}";
+        }
+    }
+
     //リクエストが来たらボタンを表示
     //一回目のリクエスト
     private void OrderHeat1st()
     {
-        _heatOrder.text = ($"{_indexArray[0]}にしよう");
+        _heatOrder.text = ($"{Translate(_indexArray[0])}にしよう");
+        _num = 1;
         _LowHeatButton.interactable = true;
         _MediumHeatButton.interactable = true;
         _HighHeatButton.interactable = true;
-        Debug.Log(1);
+        Debug.Log(_indexArray[0] + "Ordered");
     }
 
     //二回目のリクエスト
     private void OrderHeat2nd()
     {
-        _heatOrder.text = ($"次は{_indexArray[1]}にしよう");
+        _heatOrder.text = ($"次は{Translate(_indexArray[1])}にしよう");
+        _num = 2;
         _LowHeatButton.interactable = true;
         _MediumHeatButton.interactable = true;
         _HighHeatButton.interactable = true;
-        Debug.Log(2);
+        Debug.Log(_indexArray[1] + "Ordered");
     }
 
     //三回目のリクエスト
     private void OrderHeat3rd()
     {
-        _heatOrder.text = ($"最後は{_indexArray[2]}にしよう");
+        _heatOrder.text = ($"最後は{Translate(_indexArray[2])}にしよう");
+        _num = 3;
         _LowHeatButton.interactable = true;
         _MediumHeatButton.interactable = true;
         _HighHeatButton.interactable = true;
-        Debug.Log(3);
+        Debug.Log(_indexArray[2] + "Ordered");
     }
 
 
@@ -194,20 +242,76 @@ public class HeatOrderCookingCheck : MonoBehaviour
     //後でスコアを計算する時のため、一旦返り値を取っておく
     public void Checking()
     {
-        //OrderとCookingの火加減は同じ、Orderは弱火Cookingは中火、Orderは中火Cookingは弱火　この三つのケースはピッタリと見なす
-        if ((_index == _heatInt) || (_index == 0 && _heatInt == 1) || (_index == 1 && _heatInt == 0))
+        //一回目のリクエスト後、二回目のリクエスト前なら一回目のリクエストの火加減=> _indexArray[0]の火加減と比べる
+        if (_num == 1)
         {
-            _result = "火加減ピッタリ";
+            Debug.Log($"_num:{_num} 一回目のリクエスト_indexArray[0]:{_indexArray[0]}と_heatInt:{_heatInt}をチェックする");
+            //OrderとCookingの火加減は同じ、Orderは弱火Cookingは中火、Orderは中火Cookingは弱火　この三つのケースはピッタリと見なす
+            if ((_indexArray[0] == _heatInt) || (_indexArray[0] == 0 && _heatInt == 1) || (_indexArray[0] == 1 && _heatInt == 0))
+            {
+                _result = "火加減ピッタリ";
+                Debug.Log("_result: " + _result);
+            }
+            //上記以外のケースの中でCookingはOrderの火加減はより強い場合は焦げたと見なす
+            else if (_indexArray[0] < _heatInt)
+            {
+                _result = "焦げた";
+                Debug.Log("_result: " + _result);
+            }
+            //そのほか　CookingはOrderの火加減はより弱い場合は火が弱かったと見なす
+            else
+            {
+                _result = "生焼け";
+                Debug.Log("_result: " + _result);
+            }
         }
-        //上記以外のケースの中でCookingはOrderの火加減はより強い場合は焦げたと見なす
-        else if (_index < _heatInt)
+        else if (_num == 2)
         {
-            _result = "焦げた";
+            Debug.Log($"_num:{_num} 二回目のリクエスト_indexArray[1]:{_indexArray[1]}と_heatInt:{_heatInt}をチェックする");
+            if ((_indexArray[1] == _heatInt) || (_indexArray[1] == 0 && _heatInt == 1) || (_indexArray[1] == 1 && _heatInt == 0))
+            {
+                _result = "火加減ピッタリ";
+                Debug.Log("_result: " + _result);
+            }
+            else if (_indexArray[1] < _heatInt)
+            {
+                _result = "焦げた";
+                Debug.Log("_result: " + _result);
+            }
+            else
+            {
+                _result = "生焼け";
+                Debug.Log("_result: " + _result);
+            }
         }
-        //そのほか　CookingはOrderの火加減はより弱い場合は火が弱かったと見なす
+        else if (_num == 3)
+        {
+            Debug.Log($"_num:{_num} 三回目のリクエスト_indexArray[2]:{_indexArray[2]}と_heatInt:{_heatInt}をチェックする");
+            if ((_indexArray[2] == _heatInt) || (_indexArray[2] == 0 && _heatInt == 1) || (_indexArray[2] == 1 && _heatInt == 0))
+            {
+                _result = "火加減ピッタリ";
+                Debug.Log("_result: " + _result);
+            }
+            else if (_indexArray[2] < _heatInt)
+            {
+                _result = "焦げた";
+                Debug.Log("_result: " + _result);
+            }
+            else
+            {
+                _result = "生焼け";
+                Debug.Log("_result: " + _result);
+            }
+        }
         else
         {
-            _result = "火が弱かった";
+            _result = "エラー";
+            Debug.Log($"エラー　_num:{_num},想定外の値");
+        }
+
+        if (_result == "焦げた" || _result == "生焼け")
+        {
+            BadResult = _result;
         }
     }
 
@@ -217,6 +321,7 @@ public class HeatOrderCookingCheck : MonoBehaviour
     private void LowHeatButtonClicked()
     {
         LowHeat();
+        Checking();
         PlayerCookingTimeCount();
         _LowHeatButton.interactable = false;
         _MediumHeatButton.interactable = false;
@@ -226,6 +331,7 @@ public class HeatOrderCookingCheck : MonoBehaviour
     private void MediumHeatButtonClicked()
     {
         MediumHeat();
+        Checking();
         PlayerCookingTimeCount();
         _LowHeatButton.interactable = false;
         _MediumHeatButton.interactable = false;
@@ -235,6 +341,7 @@ public class HeatOrderCookingCheck : MonoBehaviour
     private void HighHeatButtonClicked()
     {
         HighHeat();
+        Checking();
         PlayerCookingTimeCount();
         _LowHeatButton.interactable = false;
         _MediumHeatButton.interactable = false;
@@ -261,6 +368,8 @@ public class HeatOrderCookingCheck : MonoBehaviour
             _firstPressedTime = now;
             //一回目のボタンの_heatInt(どの火加減にしたか)を保存
             _firstPressedButton = _heatInt;
+            //前回の_resultを記憶
+            _lastTimeResult = _result;
             Debug.Log($"計測開始 _firstPressedButtonは{_firstPressedButton}, _heatIntは{_heatInt}");
         }
         else if (_hasPressed == 2) //二回目
@@ -273,19 +382,19 @@ public class HeatOrderCookingCheck : MonoBehaviour
             _secondPressedButton = _heatInt;
             Debug.Log("_secondPressedButton:" + _secondPressedButton);
             //一回目がどのボタンを押したかによってdifの保存先が変わる
-            //今回リクエストした火加減の組み合わせ（_indexArrayの要素）に含まない火加減をしたら、その火加減の持続時間を計算しない　
+            //火加減ピッタリだったらカウントする　
             //0 == 弱火, 1 == 中火, 2 == 強火
-            if (_firstPressedButton == 0 && _indexArray.Contains("弱火"))
+            if (_firstPressedButton == 0 && _lastTimeResult == "火加減ピッタリ")
             {
                 _lowTotalTime += dif;
                 Debug.Log("_lowTotalTime:" + _lowTotalTime);
             }
-            else if (_firstPressedButton == 1 && _indexArray.Contains("中火"))
+            else if (_firstPressedButton == 1 && _lastTimeResult == "火加減ピッタリ")
             {
                 _mediumTotalTime += dif;
                 Debug.Log("_mediumTotalTime:" + _mediumTotalTime);
             }
-            else if (_firstPressedButton == 2 && _indexArray.Contains("強火"))
+            else if (_firstPressedButton == 2 && _lastTimeResult == "火加減ピッタリ")
             {
                 _highTotalTime += dif;
                 Debug.Log("_highTotalTime:" + _highTotalTime);
@@ -293,6 +402,7 @@ public class HeatOrderCookingCheck : MonoBehaviour
 
             //この二回目のボタンを次の周期の一回目のボタンと見なす
 
+            _lastTimeResult = _result;
             _firstPressedButton = _secondPressedButton;
             _firstPressedTime = now;
             _hasPressed = 1;
@@ -308,17 +418,17 @@ public class HeatOrderCookingCheck : MonoBehaviour
         //終了前最後押したボタンの時間の差を求める
         float dif = now - _firstPressedTime;
         //その火加減の持続時間を保存する
-        if (_firstPressedButton == 0 && _indexArray.Contains("弱火"))
+        if (_firstPressedButton == 0 && _lastTimeResult == "火加減ピッタリ")
         {
             _lowTotalTime += dif;
             Debug.Log("_lowTotalTime:" + _lowTotalTime);
         }
-        else if (_firstPressedButton == 1 && _indexArray.Contains("中火"))
+        else if (_firstPressedButton == 1 && _lastTimeResult == "火加減ピッタリ")
         {
             _mediumTotalTime += dif;
             Debug.Log("_mediumTotalTime:" + _mediumTotalTime);
         }
-        else if (_firstPressedButton == 2 && _indexArray.Contains("強火"))
+        else if (_firstPressedButton == 2 && _lastTimeResult == "火加減ピッタリ")
         {
             _highTotalTime += dif;
             Debug.Log("_highTotalTime:" + _highTotalTime);
@@ -326,8 +436,15 @@ public class HeatOrderCookingCheck : MonoBehaviour
 
         _totalTime = _lowTotalTime + _mediumTotalTime + _highTotalTime;
         Debug.Log("有効トータル時間" + _totalTime);
+
+        _LowHeatButton.interactable = false;
+        _MediumHeatButton.interactable = false;
+        _HighHeatButton.interactable = false;
+
         CalculateScore();
-        Debug.Log(_score);
+        Debug.Log("_score :" + _score);
+        FinalResult();
+        SceneManager.LoadScene("ResultScene");
     }
 
     private void CalculateScore()
@@ -348,6 +465,25 @@ public class HeatOrderCookingCheck : MonoBehaviour
         else
         {
             Debug.Log($"エラー　想定外の値　_totalTimeInt: {_totalTimeInt},　_totalTime: {_totalTime}");
+        }
+    }
+
+    private void FinalResult()
+    {
+        if (_result == null)
+        {
+            Debug.Log("火通していない");
+        }
+        else
+        {
+            if (BadResult == null)
+            {
+                Debug.Log($"最後まで{_result}だった");
+            }
+            else
+            {
+                Debug.Log($"{BadResult}!");
+            }
         }
     }
 }

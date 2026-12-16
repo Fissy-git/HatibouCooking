@@ -1,6 +1,6 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using System.Collections;
 
 public class IngredientCutting : MonoBehaviour
 {
@@ -16,35 +16,33 @@ public class IngredientCutting : MonoBehaviour
     [SerializeField]
     private Transform cutLine;
 
-    // 包丁の移動速度
-    [SerializeField]
-    private float knifeSpeed = 3.0f;
-
-    // 切断位置の許容誤差
-    [SerializeField]
-    private float cutTolerance = 0.1f;
-
     // 食材の切断処理
     [SerializeField]
     private IngredientSlice ingredientSlice;
 
-    // 初期スコア
+    // 包丁の移動速度
     [SerializeField]
-    private int score = 100;
+    private float knifeSpeed = 3.0f;
 
-    // 切断失敗時の減点
+    // 満点になる切断位置の許容誤差
     [SerializeField]
-    private int penalty = 10;
+    private float cutTolerance = 0.02f;
 
     // 次の切断までの待機時間
     [SerializeField]
-    private float resetDelay = 2.0f;
+    private float resetDelay = 1.0f;
 
-    // 現在のスコアを取得する
-    public int Score => score;
+    // 最大切断回数
+    private const int maxCuts = 5;
 
-    // 切断完了フラグ
-    private bool isCut = false;
+    // 1回の最大スコア
+    private const int maxScorePerCut = 200;
+
+    // 合計スコア
+    private int score = 0;
+
+    // 現在の切断回数
+    private int cutCount = 0;
 
     // 包丁の移動方向
     private float direction = 1.0f;
@@ -52,11 +50,40 @@ public class IngredientCutting : MonoBehaviour
     // 目標の切断位置
     private float targetX;
 
+    // 切断処理中かどうか
+    private bool isCut = false;
+
+    // ゲーム終了フラグ
+    private bool isFinished = false;
+
+    // 合計スコアの取得
+    public int Score => score;
+
+    // 切断回数の取得
+    public int CutCount => cutCount;
+
+    // ゲーム終了状態の取得
+    public bool IsFinished => isFinished;
+
+    // 全体のロス率
+    public float LossRate
+    {
+        get
+        {
+            if (cutCount == 0)
+            {
+                return 0.0f;
+            }
+
+            return (1.0f - (float)score /
+                (cutCount * maxScorePerCut)) * 100.0f;
+        }
+    }
+
     private void Start()
     {
         CreateCutLine();
 
-        // 包丁の初期位置
         knife.position = new Vector3(
             ingredient.bounds.min.x,
             ingredient.bounds.center.y,
@@ -66,19 +93,19 @@ public class IngredientCutting : MonoBehaviour
 
     private void Update()
     {
-        if (isCut)
+        if (isCut || isFinished)
         {
             return;
         }
 
-        // 左クリックで切断判定を行う
+        // 左クリックで食材を切断する
         if (Mouse.current != null &&
             Mouse.current.leftButton.wasPressedThisFrame)
         {
             CutIngredient();
         }
 
-        if (!isCut)
+        if (!isCut && !isFinished)
         {
             MoveKnife();
         }
@@ -129,7 +156,6 @@ public class IngredientCutting : MonoBehaviour
             cutLine.position.z
         );
 
-        // 点線の数を取得する
         int dashCount = cutLine.childCount;
 
         if (dashCount == 0)
@@ -137,7 +163,6 @@ public class IngredientCutting : MonoBehaviour
             return;
         }
 
-        // 食材の高さに合わせて点線を配置する
         float lineHeight = bounds.size.y * 0.8f;
         float spacing = lineHeight / dashCount;
 
@@ -162,75 +187,90 @@ public class IngredientCutting : MonoBehaviour
         }
     }
 
-    // 次の切断を開始する
-    private IEnumerator NextRound()
-    {
-        // 切断結果を一定時間表示する
-        yield return new WaitForSeconds(resetDelay);
-
-        // 食材を初期状態に戻す
-        ingredientSlice.ResetIngredient();
-
-        // 包丁と点線を再表示する
-        knife.gameObject.SetActive(true);
-        cutLine.gameObject.SetActive(true);
-
-        // 新しい切断ラインを生成する
-        CreateCutLine();
-
-        // 切断を再開する
-        isCut = false;
-    }
-
-    // 切断の成功・失敗を判定する
-    // 切断の成功・失敗を判定する
-    // 切断の成功・失敗を判定する
-    // 食材の切断とスコア判定
+    // 食材の切断とスコア計算
     private void CutIngredient()
     {
-        // 包丁と点線の描画範囲を取得する
-        Bounds knifeBounds =
-            knife.GetComponent<SpriteRenderer>().bounds;
+        Bounds bounds = ingredient.bounds;
 
-        Bounds lineBounds =
-            cutLine.GetChild(0)
-            .GetComponent<SpriteRenderer>().bounds;
+        // 包丁の実際の切断位置
+        float cutX = knife.position.x;
 
-        // 包丁と点線の重なりを判定する
-        bool isHit =
-            knifeBounds.max.x >= lineBounds.min.x - cutTolerance &&
-            knifeBounds.min.x <= lineBounds.max.x + cutTolerance;
+        // 目標位置との距離を計算する
+        float difference = Mathf.Abs(cutX - targetX);
 
-        // 包丁の現在位置で食材を切断する
-        if (!ingredientSlice.Slice(knife.position.x))
+        // 最大誤差を計算する
+        float maxDifference = Mathf.Max(
+            Mathf.Abs(targetX - bounds.min.x),
+            Mathf.Abs(targetX - bounds.max.x)
+        );
+
+        // 許容誤差を考慮して正確率を計算する
+        float accuracy = 1.0f - Mathf.Clamp01(
+            Mathf.Max(0.0f, difference - cutTolerance)
+            / Mathf.Max(0.0001f,
+                maxDifference - cutTolerance)
+        );
+
+        // 食材を切断する
+        if (!ingredientSlice.Slice(cutX))
         {
             return;
         }
 
-        // 切断位置に応じてスコアを判定する
-        if (isHit)
-        {
-            Debug.Log("切断成功！");
-        }
-        else
-        {
-            // スコアを減点する
-            score = Mathf.Max(0, score - penalty);
+        // 今回のスコアを計算する
+        int roundScore = Mathf.RoundToInt(
+            accuracy * maxScorePerCut
+        );
 
-            Debug.Log("切断位置がずれました！");
-            Debug.Log("減点：" + penalty);
-        }
+        // 今回のロス率を計算する
+        float roundLossRate =
+            (1.0f - (float)roundScore / maxScorePerCut)
+            * 100.0f;
 
-        Debug.Log("現在のスコア：" + score);
+        score += roundScore;
+        cutCount++;
+
+        // 切断結果を表示する
+        Debug.Log($"切断回数：{cutCount}/{maxCuts}");
+        Debug.Log($"今回のスコア：{roundScore}/200");
+        Debug.Log($"今回のロス率：{roundLossRate:F1}%");
+        Debug.Log($"合計スコア：{score}/1000");
+        Debug.Log($"平均ロス率：{LossRate:F1}%");
 
         // 切断完了
         isCut = true;
 
-        // 包丁と点線を非表示にする
-        cutLine.gameObject.SetActive(false);
         knife.gameObject.SetActive(false);
+        cutLine.gameObject.SetActive(false);
+
+        // 最大切断回数に到達した場合
+        if (cutCount >= maxCuts)
+        {
+            isFinished = true;
+
+            Debug.Log("食材切断終了！");
+            Debug.Log($"最終スコア：{score}/1000");
+            Debug.Log($"最終ロス率：{LossRate:F1}%");
+
+            return;
+        }
 
         // 次の切断を開始する
         StartCoroutine(NextRound());
+    }
+
+    // 次の切断を開始する
+    private IEnumerator NextRound()
+    {
+        yield return new WaitForSeconds(resetDelay);
+
+        ingredientSlice.ResetIngredient();
+
+        knife.gameObject.SetActive(true);
+        cutLine.gameObject.SetActive(true);
+
+        CreateCutLine();
+
+        isCut = false;
     }
 }

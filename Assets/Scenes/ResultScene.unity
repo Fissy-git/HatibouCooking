@@ -185,7 +185,7 @@ MonoBehaviour:
   _errorText: {fileID: 311487124}
   _wasteText: {fileID: 1593852505}
   _dishImage: {fileID: 1351927210}
-  _testDishSprite: {fileID: 8102217315350123688, guid: f13fe5be7122d5c49aeff1c22535791d, type: 3}
+  _testDishSprite: {fileID: -7536232839399661656, guid: 1b7fccb140d92fc488d3b9cb7a71b992, type: 3}
 --- !u!114 &155469944
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1547,14 +1547,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07924521, g: 0.07924521, b: 0.07924521, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -7536232839399661656, guid: 1b7fccb140d92fc488d3b9cb7a71b992, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

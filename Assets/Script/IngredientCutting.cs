@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class IngredientCutting : MonoBehaviour
 {
@@ -251,6 +252,8 @@ public class IngredientCutting : MonoBehaviour
             Debug.Log("食材切断終了！");
             Debug.Log($"最終スコア：{score}/1000");
             Debug.Log($"最終ロス率：{LossRate:F1}%");
+
+            SceneManager.LoadScene("HeatControlScene");
 
             return;
         }

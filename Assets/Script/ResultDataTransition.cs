@@ -5,17 +5,6 @@ using UnityEngine.InputSystem;
 using System.Collections;
 public class ResultDataTransition : MonoBehaviour
 {
-<<<<<<< Updated upstream
-
-
-    private int finalScore = 2000;
-   
-    private float finalError = 2000f;
-
-    private float finalWaste = 2000f;
-
-    private bool isScore =false;
-=======
     private int finalScore = 1234;
 
     private float finalError = 5678f;
@@ -23,11 +12,8 @@ public class ResultDataTransition : MonoBehaviour
     private float finalWaste = 9012f;
 
     private bool isScore = false;
->>>>>>> Stashed changes
 
-    private bool isError = false;
-
-    private bool isWaste = false;
+ 
 
     private int _score;
     private int _error;
@@ -42,163 +28,122 @@ public class ResultDataTransition : MonoBehaviour
     }
     void Update()
     {
-<<<<<<< Updated upstream
-        if(Keyboard.current.spaceKey.wasPressedThisFrame)
-=======
         if (Keyboard.current.spaceKey.wasPressedThisFrame && !isScore)
->>>>>>> Stashed changes
+            Debug.Log("Space key was pressed");
         {
-            Debug.Log("Space pressed");
             isScore = true;
             StartCoroutine(ScoreCountUp());
         }
 
-<<<<<<< Updated upstream
-        if(isScore == true)
+
+        IEnumerator ScoreCountUp()
         {
-            ResultData.Score += 1;
-            Debug.Log("Score: " + ResultData.Score);
-            if (ResultData.Score >= finalScore)
+            while (_score < finalScore)
             {
-                isScore = false;
-                isError = true;
-            }
-        }
 
-
-=======
->>>>>>> Stashed changes
-        if (isError == true)
-        {
-            ResultData.Error += 1;
-            if (ResultData.Error >= finalError)
-            {
-                isError = false;
-                isWaste = true;
-            }
-        }
-
-
-        if (isWaste == true)
-        {
-            ResultData.Waste += 1;
-            if (ResultData.Waste >= finalWaste)
-            {
-                isWaste = false;
-            }
-        }
-    }
-<<<<<<< Updated upstream
-    
-  
-=======
-    IEnumerator ScoreCountUp()
-    {
-        while (_score < finalScore)
-        {
-
-            if (_score < finalScore)
-            {
-                if (_score + 1000 <= finalScore)
+                if (_score < finalScore)
                 {
-                    _score += 1000;
-                    ResultData.Score = _score;
-                    yield return new WaitForSeconds(0.2f);
-                }
+                    if (_score + 1000 <= finalScore)
+                    {
+                        _score += 1000;
+                        ResultData.Score = _score;
+                        yield return new WaitForSeconds(0.2f);
+                    }
 
-                else if (_score + 100 <= finalScore)
-                {
-                    _score += 100;
-                    ResultData.Score = _score;
-                    yield return new WaitForSeconds(0.2f);
-                }
-                else if (_score + 10 <= finalScore)
-                {
-                    _score += 10;
-                    ResultData.Score = _score;
-                    yield return new WaitForSeconds(0.2f);
-                }
+                    else if (_score + 100 <= finalScore)
+                    {
+                        _score += 100;
+                        ResultData.Score = _score;
+                        yield return new WaitForSeconds(0.2f);
+                    }
+                    else if (_score + 10 <= finalScore)
+                    {
+                        _score += 10;
+                        ResultData.Score = _score;
+                        yield return new WaitForSeconds(0.2f);
+                    }
 
-                else if (_score + 1 <= finalScore)
-                {
-                    _score += 1;
-                    ResultData.Score = _score;
-                    yield return new WaitForSeconds(0.2f);
+                    else if (_score + 1 <= finalScore)
+                    {
+                        _score += 1;
+                        ResultData.Score = _score;
+                        yield return new WaitForSeconds(0.2f);
+                    }
                 }
             }
+            StartCoroutine(ErrorCountUp());
         }
-        StartCoroutine(ErrorCountUp());
-    }
-    IEnumerator ErrorCountUp()
-    {
-        while (_error < finalError)
+        IEnumerator ErrorCountUp()
         {
-
-            if (_error < finalError)
+            while (_error < finalError)
             {
-                if (_error + 1000 <= finalError)
-                {
-                    _error += 1000;
-                    ResultData.Error = _error;
-                    yield return new WaitForSeconds(0.2f);
-                }
 
-                else if (_error + 100 <= finalError)
+                if (_error < finalError)
                 {
-                    _error += 100;
-                    ResultData.Error = _error;
-                    yield return new WaitForSeconds(0.2f);
-                }
-                else if (_error + 10 <= finalError)
-                {
-                    _error += 10;
-                    ResultData.Error = _error;
-                    yield return new WaitForSeconds(0.2f);
-                }
+                    if (_error + 1000 <= finalError)
+                    {
+                        _error += 1000;
+                        ResultData.Error = _error;
+                        yield return new WaitForSeconds(0.2f);
+                    }
 
-                else if (_error + 1 <= finalError)
-                {
-                    _error += 1;
-                    ResultData.Error = _error;
-                    yield return new WaitForSeconds(0.2f);
+                    else if (_error + 100 <= finalError)
+                    {
+                        _error += 100;
+                        ResultData.Error = _error;
+                        yield return new WaitForSeconds(0.2f);
+                    }
+                    else if (_error + 10 <= finalError)
+                    {
+                        _error += 10;
+                        ResultData.Error = _error;
+                        yield return new WaitForSeconds(0.2f);
+                    }
+
+                    else if (_error + 1 <= finalError)
+                    {
+                        _error += 1;
+                        ResultData.Error = _error;
+                        yield return new WaitForSeconds(0.2f);
+                    }
                 }
             }
+            StartCoroutine(WasteCountUp());
         }
-        StartCoroutine(WasteCountUp());
-    }
-    IEnumerator WasteCountUp()
-    {
-        while (_waste < finalWaste)
+        IEnumerator WasteCountUp()
         {
-            if (_waste < finalWaste)
+            while (_waste < finalWaste)
             {
-                if (_waste + 1000 <= finalWaste)
+                if (_waste < finalWaste)
                 {
-                    _waste += 1000;
-                    ResultData.Waste = _waste;
-                    yield return new WaitForSeconds(0.2f);
-                }
-                else if (_waste + 100 <= finalWaste)
-                {
-                    _waste += 100;
-                    ResultData.Waste = _waste;
-                    yield return new WaitForSeconds(0.2f);
-                }
-                else if (_waste + 10 <= finalWaste)
-                {
-                    _waste += 10;
-                    ResultData.Waste = _waste;
-                    yield return new WaitForSeconds(0.2f);
-                }
-                else if (_waste + 1 <= finalWaste)
-                {
-                    _waste += 1;
-                    ResultData.Waste = _waste;
-                    yield return new WaitForSeconds(0.2f);
+                    if (_waste + 1000 <= finalWaste)
+                    {
+                        _waste += 1000;
+                        ResultData.Waste = _waste;
+                        yield return new WaitForSeconds(0.2f);
+                    }
+                    else if (_waste + 100 <= finalWaste)
+                    {
+                        _waste += 100;
+                        ResultData.Waste = _waste;
+                        yield return new WaitForSeconds(0.2f);
+                    }
+                    else if (_waste + 10 <= finalWaste)
+                    {
+                        _waste += 10;
+                        ResultData.Waste = _waste;
+                        yield return new WaitForSeconds(0.2f);
+                    }
+                    else if (_waste + 1 <= finalWaste)
+                    {
+                        _waste += 1;
+                        ResultData.Waste = _waste;
+                        yield return new WaitForSeconds(0.2f);
+                    }
                 }
             }
         }
     }
->>>>>>> Stashed changes
 }
+
 

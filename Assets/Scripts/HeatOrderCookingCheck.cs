@@ -6,6 +6,8 @@ using UnityEngine.SceneManagement;
 
 public class HeatOrderCookingCheck : MonoBehaviour
 {
+    [SerializeField] private HeatControlData _heatControlData;
+
     //配列　0弱火、1中火、2強火
     private int[] _heatArray = { 0, 1, 2};
     //配列_heatArrayの要素番号
@@ -249,19 +251,19 @@ public class HeatOrderCookingCheck : MonoBehaviour
             //OrderとCookingの火加減は同じ、Orderは弱火Cookingは中火、Orderは中火Cookingは弱火　この三つのケースはピッタリと見なす
             if ((_indexArray[0] == _heatInt) || (_indexArray[0] == 0 && _heatInt == 1) || (_indexArray[0] == 1 && _heatInt == 0))
             {
-                _result = "火加減ピッタリ";
+                _result = _heatControlData.Perfect.ToString();
                 Debug.Log("_result: " + _result);
             }
             //上記以外のケースの中でCookingはOrderの火加減はより強い場合は焦げたと見なす
             else if (_indexArray[0] < _heatInt)
             {
-                _result = "焦げた";
+                _result = _heatControlData.Burned.ToString();
                 Debug.Log("_result: " + _result);
             }
             //そのほか　CookingはOrderの火加減はより弱い場合は火が弱かったと見なす
             else
             {
-                _result = "生焼け";
+                _result = _heatControlData.UnderCooked.ToString();
                 Debug.Log("_result: " + _result);
             }
         }
@@ -270,17 +272,17 @@ public class HeatOrderCookingCheck : MonoBehaviour
             Debug.Log($"_num:{_num} 二回目のリクエスト_indexArray[1]:{_indexArray[1]}と_heatInt:{_heatInt}をチェックする");
             if ((_indexArray[1] == _heatInt) || (_indexArray[1] == 0 && _heatInt == 1) || (_indexArray[1] == 1 && _heatInt == 0))
             {
-                _result = "火加減ピッタリ";
+                _result = _heatControlData.Perfect.ToString();
                 Debug.Log("_result: " + _result);
             }
             else if (_indexArray[1] < _heatInt)
             {
-                _result = "焦げた";
+                _result = _heatControlData.Burned.ToString();
                 Debug.Log("_result: " + _result);
             }
             else
             {
-                _result = "生焼け";
+                _result = _heatControlData.UnderCooked.ToString();
                 Debug.Log("_result: " + _result);
             }
         }
@@ -289,17 +291,17 @@ public class HeatOrderCookingCheck : MonoBehaviour
             Debug.Log($"_num:{_num} 三回目のリクエスト_indexArray[2]:{_indexArray[2]}と_heatInt:{_heatInt}をチェックする");
             if ((_indexArray[2] == _heatInt) || (_indexArray[2] == 0 && _heatInt == 1) || (_indexArray[2] == 1 && _heatInt == 0))
             {
-                _result = "火加減ピッタリ";
+                _result = _heatControlData.Perfect.ToString();
                 Debug.Log("_result: " + _result);
             }
             else if (_indexArray[2] < _heatInt)
             {
-                _result = "焦げた";
+                _result = _heatControlData.Burned.ToString();
                 Debug.Log("_result: " + _result);
             }
             else
             {
-                _result = "生焼け";
+                _result = _heatControlData.UnderCooked.ToString();
                 Debug.Log("_result: " + _result);
             }
         }
@@ -309,7 +311,7 @@ public class HeatOrderCookingCheck : MonoBehaviour
             Debug.Log($"エラー　_num:{_num},想定外の値");
         }
 
-        if (_result == "焦げた" || _result == "生焼け")
+        if (_result == _heatControlData.Burned.ToString() || _result == _heatControlData.UnderCooked.ToString())
         {
             BadResult = _result;
         }
@@ -384,17 +386,17 @@ public class HeatOrderCookingCheck : MonoBehaviour
             //一回目がどのボタンを押したかによってdifの保存先が変わる
             //火加減ピッタリだったらカウントする　
             //0 == 弱火, 1 == 中火, 2 == 強火
-            if (_firstPressedButton == 0 && _lastTimeResult == "火加減ピッタリ")
+            if (_firstPressedButton == 0 && _lastTimeResult == _heatControlData.Perfect.ToString())
             {
                 _lowTotalTime += dif;
                 Debug.Log("_lowTotalTime:" + _lowTotalTime);
             }
-            else if (_firstPressedButton == 1 && _lastTimeResult == "火加減ピッタリ")
+            else if (_firstPressedButton == 1 && _lastTimeResult == _heatControlData.Perfect.ToString())
             {
                 _mediumTotalTime += dif;
                 Debug.Log("_mediumTotalTime:" + _mediumTotalTime);
             }
-            else if (_firstPressedButton == 2 && _lastTimeResult == "火加減ピッタリ")
+            else if (_firstPressedButton == 2 && _lastTimeResult == _heatControlData.Perfect.ToString())
             {
                 _highTotalTime += dif;
                 Debug.Log("_highTotalTime:" + _highTotalTime);
@@ -418,17 +420,17 @@ public class HeatOrderCookingCheck : MonoBehaviour
         //終了前最後押したボタンの時間の差を求める
         float dif = now - _firstPressedTime;
         //その火加減の持続時間を保存する
-        if (_firstPressedButton == 0 && _lastTimeResult == "火加減ピッタリ")
+        if (_firstPressedButton == 0 && _lastTimeResult == _heatControlData.Perfect.ToString())
         {
             _lowTotalTime += dif;
             Debug.Log("_lowTotalTime:" + _lowTotalTime);
         }
-        else if (_firstPressedButton == 1 && _lastTimeResult == "火加減ピッタリ")
+        else if (_firstPressedButton == 1 && _lastTimeResult == _heatControlData.Perfect.ToString())
         {
             _mediumTotalTime += dif;
             Debug.Log("_mediumTotalTime:" + _mediumTotalTime);
         }
-        else if (_firstPressedButton == 2 && _lastTimeResult == "火加減ピッタリ")
+        else if (_firstPressedButton == 2 && _lastTimeResult == _heatControlData.Perfect.ToString())
         {
             _highTotalTime += dif;
             Debug.Log("_highTotalTime:" + _highTotalTime);
@@ -444,6 +446,7 @@ public class HeatOrderCookingCheck : MonoBehaviour
         CalculateScore();
         Debug.Log("_score :" + _score);
         FinalResult();
+        HeatControlResult.HCscore = _score;
         SceneManager.LoadScene("ResultScene");
     }
 
